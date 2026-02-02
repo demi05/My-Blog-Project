@@ -58,23 +58,55 @@ const HomePage = () => (
 
 const PostDetailPage = () => {
   const { postId } = useParams({ from: '/post/$postId' });
-  const post = POSTS.find((p) => p.id === postId);
+  
+  const currentIndex = POSTS.findIndex((p) => p.id === postId);
+  const post = POSTS[currentIndex];
 
   if (!post) {
     throw new Error("We couldn't find that specific post.");
   }
 
+  const prevPost = POSTS[currentIndex - 1];
+  const nextPost = POSTS[currentIndex + 1];
+
   return (
     <div className="bg-white p-8 rounded-lg border shadow-sm">
       <Link to="/" className="text-sm text-blue-600 mb-4 inline-block">← Back to Home</Link>
+      
       <h1 className="text-4xl font-black text-gray-900">{post.title}</h1>
+      
       <div className="mt-6 text-lg leading-relaxed text-gray-700">
         {post.content}
+      </div>
+
+      <div className="mt-12 pt-6 border-t flex justify-between items-center">
+        {prevPost ? (
+          <Link 
+            to="/post/$postId" 
+            params={{ postId: prevPost.id }}
+            className="text-blue-600 hover:font-bold transition-all"
+          >
+            ← {prevPost.title}
+          </Link>
+        ) : (
+          <span className="text-gray-400 text-sm italic">First Post</span>
+        )}
+
+        {nextPost ? (
+          <Link 
+            to="/post/$postId" 
+            params={{ postId: nextPost.id }}
+            className="text-blue-600 hover:font-bold transition-all text-right"
+          >
+            {nextPost.title} →
+          </Link>
+        ) : (
+          <span className="text-gray-400 text-sm italic">Last Post</span>
+        )}
       </div>
     </div>
   );
 };
-
 
 const rootRoute = createRootRoute({
   component: RootLayout,
